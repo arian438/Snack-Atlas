@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snack Atlas — Street Food Guide Around the World</title>
+<style>
+  :root{
+    --bg:#0f1419;
+    --card:#1a222c;
+    --accent:#ffb347;
+    --accent2:#ff6b6b;
+    --text:#f2f5f7;
+    --muted:#a9b4bf;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',system-ui,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.6;
+  }
+  header{
+    text-align:center;
+    padding:60px 20px 40px;
+    background:radial-gradient(circle at top,#23303d 0%,#0f1419 70%);
+    border-bottom:1px solid #2a3643;
+  }
+  header h1{
+    font-size:3rem;
+    letter-spacing:2px;
+    color:var(--accent);
+  }
+  header h1 span{color:var(--accent2)}
+  header p{
+    max-width:700px;
+    margin:15px auto 0;
+    color:var(--muted);
+    font-size:1.1rem;
+  }
+  nav{
+    display:flex;justify-content:center;gap:25px;
+    padding:15px;background:#131b24;
+    position:sticky;top:0;z-index:10;
+    border-bottom:1px solid #2a3643;
+  }
+  nav a{
+    color:var(--text);text-decoration:none;font-weight:600;
+    padding:6px 12px;border-radius:8px;transition:.2s;
+  }
+  nav a:hover{background:var(--accent);color:#0f1419}
+  section{max-width:1100px;margin:0 auto;padding:50px 20px}
+  h2{
+    font-size:2rem;margin-bottom:20px;
+    border-left:6px solid var(--accent);padding-left:14px;
+  }
+  /* MAP */
+  .map-wrap{position:relative;background:var(--card);border-radius:16px;padding:20px;overflow:hidden}
+  .map-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;
+  }
+  .pin{
+    background:#222d38;border:1px solid #33414f;border-radius:14px;
+    padding:16px;cursor:pointer;transition:.25s;
+  }
+  .pin:hover{transform:translateY(-4px);border-color:var(--accent)}
+  .pin .flag{font-size:1.8rem}
+  .pin h3{margin:6px 0 4px;font-size:1.15rem;color:var(--accent)}
+  .pin p{font-size:.95rem;color:var(--muted)}
+  /* CARDS */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+  .card{
+    background:var(--card);border-radius:16px;padding:22px;
+    border:1px solid #2a3643;transition:.25s;
+  }
+  .card:hover{border-color:var(--accent2)}
+  .card .emoji{font-size:2.2rem}
+  .card h3{margin:10px 0 8px;color:var(--accent)}
+  .card .country{font-size:.85rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+  .card p{font-size:.97rem}
+  .tag{
+    display:inline-block;background:#2b3a49;color:var(--accent);
+    font-size:.75rem;padding:3px 10px;border-radius:20px;margin-top:10px;
+  }
+  /* STORY */
+  .story-box{
+    background:linear-gradient(135deg,#1c2733,#141c24);
+    border:1px solid #33414f;border-radius:18px;padding:28px;
+  }
+  .story-box blockquote{
+    border-left:4px solid var(--accent2);padding-left:16px;
+    color:var(--muted);font-style:italic;margin:18px 0;
+  }
+  .story-box h4{color:var(--accent);margin-top:14px}
+  footer{
+    text-align:center;padding:40px 20px;color:var(--muted);
+    border-top:1px solid #2a3643;font-size:.9rem;
+  }
+  .stats{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:25px}
+  .stat{background:var(--card);border-radius:14px;padding:18px 26px;text-align:center}
+  .stat b{display:block;font-size:1.8rem;color:var(--accent)}
+  .stat span{font-size:.85rem;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SNACK <span>ATLAS</span></h1>
+  <p>A student guide to street food around the world — and the personal stories behind the snacks we grew up with.</p>
+  <div class="stats">
+    <div class="stat"><b>6</b><span>Countries</span></div>
+    <div class="stat"><b>6</b><span>Street snacks</span></div>
+    <div class="stat"><b>3</b><span>Personal stories</span></div>
+  </div>
+</header>
+
+<nav>
+  <a href="#map">World Map</a>
+  <a href="#snacks">Snacks</a>
+  <a href="#stories">Personal Stories</a>
+</nav>
+
+<!-- WORLD MAP -->
+<section id="map">
+  <h2>🌍 Interactive Snack Map</h2>
+  <p style="color:var(--muted);margin-bottom:20px">
+    Click on a country pin to discover a popular street snack. Every snack has a story — and every story has a grammar point: <b>Present Perfect</b> for experience, <b>Simple Past</b> for details.
+  </p>
+  <div class="map-wrap">
+    <div class="map-grid" id="mapGrid"></div>
+  </div>
+</section>
+
+<!-- SNACKS -->
+<section id="snacks">
+  <h2>🍢 Street Snacks Around the World</h2>
+  <div class="cards" id="snackCards"></div>
+</section>
+
+<!-- PERSONAL STORIES -->
+<section id="stories">
+  <h2>🏠 Dishes from My Country — Personal Stories</h2>
+  <div class="story-box">
+    <h4>1. Pelmeni (Russia) — "I have never made them alone."</h4>
+    <p>I <b>have eaten</b> pelmeni hundreds of times, but I <b>have never made</b> them completely by myself. Last winter, my grandmother <b>taught</b> me how to fold them. I <b>burned</b> the first batch, and we <b>laughed</b> about it for an hour.</p>
+    <blockquote>"Have you ever tried homemade pelmeni? — Yes, I have. My grandma made them every Sunday when I was a child."</blockquote>
+
+    <h4>2. Borscht (Ukraine/Russia) — "That sounds amazing!"</h4>
+    <p>My family <b>has always cooked</b> borscht on weekends. Once, I <b>added</b> too much vinegar and the soup <b>tasted</b> terrible. My mother <b>said</b>, "That sounds amazing!" sarcastically, and we <b>still</b> joke about it.</p>
+
+    <h4>3. Blini (Russia) — "Did you?"</h4>
+    <p>I <b>have tried</b> blini with caviar, jam, and even chocolate. Last Maslenitsa, my friends and I <b>made</b> a tower of 20 blini. We <b>didn't finish</b> it, but we <b>had</b> a great time.</p>
+  </div>
+</section>
+
+<footer>
+  <p>Snack Atlas — a student project for Unit 2: Experiences</p>
+  <p>Created by: [Your Names] · Group: [Your Group] · 2025</p>
+</footer>
+
+<script>
+/* ---------- DATA ---------- */
+const snacks = [
+  { country:"Mexico", flag:"🇲🇽", name:"Tacos al Pastor", emoji:"🌮",
+    desc:"Marinated pork on a corn tortilla with pineapple, onion and cilantro.",
+    fact:"I have tried tacos in three different cities. The best one was in Mexico City — the vendor grilled the meat right in front of us." },
+  { country:"Thailand", flag:"🇹🇭", name:"Pad Thai", emoji:"🍜",
+    desc:"Stir-fried rice noodles with eggs, peanuts, shrimp and tamarind sauce.",
+    fact:"Have you ever eaten Pad Thai from a street stall? I have — and it was better than any restaurant." },
+  { country:"Turkey", flag:"🇹🇷", name:"Simit", emoji:"🥯",
+    desc:"A circular sesame bread, crispy outside and soft inside.",
+    fact:"I have never seen so many simit sellers as in Istanbul. They carried trays on their heads!" },
+  { country:"India", flag:"🇮🇳", name:"Samosa", emoji:"🥟",
+    desc:"Fried pastry with spiced potatoes, peas and sometimes meat.",
+    fact:"My friend has tried samosas in Delhi. She said they were spicy, crunchy and unforgettable." },
+  { country:"Italy", flag:"🇮🇹", name:"Arancini", emoji:"🍙",
+    desc:"Fried rice balls stuffed with ragù, mozzarella and peas.",
+    fact:"I have eaten arancini in Sicily. The first bite was so hot that I burned my tongue — but it was worth it." },
+  { country:"Japan", flag:"🇯🇵", name:"Takoyaki", emoji:"🐙",
+    desc:"Ball-shaped snacks with octopus, batter and topped with sauce and bonito flakes.",
+    fact:"Have you ever tried takoyaki? I have. I bought them at a festival in Osaka and burned my mouth again!" }
+];
+
+const pins = [
+  {country:"Mexico", flag:"🇲🇽", snack:"Tacos al Pastor"},
+  {country:"Thailand", flag:"🇹🇭", snack:"Pad Thai"},
+  {country:"Turkey", flag:"🇹🇷", snack:"Simit"},
+  {country:"India", flag:"🇮🇳", snack:"Samosa"},
+  {country:"Italy", flag:"🇮🇹", snack:"Arancini"},
+  {country:"Japan", flag:"🇯🇵", snack:"Takoyaki"}
+];
+
+/* ---------- RENDER MAP ---------- */
+const mapGrid = document.getElementById('mapGrid');
+pins.forEach(p => {
+  const el = document.createElement('div');
+  el.className = 'pin';
+  el.innerHTML = `<div class="flag">${p.flag}</div>
+                  <h3>${p.country}</h3>
+                  <p>Snack: <b>${p.snack}</b></p>`;
+  el.onclick = () => alert(`${p.flag} ${p.country}\n\nTry: ${p.snack}\n\nGrammar tip: "Have you ever tried ${p.snack}?" — "Yes, I have. I tried it last year."`);
+  mapGrid.appendChild(el);
+});
+
+/* ---------- RENDER SNACK CARDS ---------- */
+const snackCards = document.getElementById('snackCards');
+snacks.forEach(s => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="emoji">${s.emoji}</div>
+    <div class="country">${s.flag} ${s.country}</div>
+    <h3>${s.name}</h3>
+    <p>${s.desc}</p>
+    <p style="margin-top:10px;color:var(--accent)">${s.fact}</p>
+    <span class="tag">Present Perfect → Simple Past</span>
+  `;
+  snackCards.appendChild(card);
+});
+</script>
+</body>
+</html>
