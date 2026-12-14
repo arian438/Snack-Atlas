@@ -15,7 +15,7 @@
   header h1{font-size:3rem;letter-spacing:2px;color:var(--accent)}
   header h1 span{color:var(--accent2)}
   header p{max-width:700px;margin:15px auto 0;color:var(--muted);font-size:1.1rem}
-  nav{display:flex;justify-content:center;gap:25px;padding:15px;background:#131b24;position:sticky;top:0;z-index:10;border-bottom:1px solid #2a3643}
+  nav{display:flex;justify-content:center;gap:25px;padding:15px;background:#131b24;position:sticky;top:0;z-index:20;border-bottom:1px solid #2a3643}
   nav a{color:var(--text);text-decoration:none;font-weight:600;padding:6px 12px;border-radius:8px;transition:.2s}
   nav a:hover{background:var(--accent);color:#0f1419}
   section{max-width:1100px;margin:0 auto;padding:50px 20px}
@@ -24,24 +24,46 @@
   /* MAP */
   .map-layout{display:grid;grid-template-columns:2fr 1fr;gap:22px;align-items:start}
   @media(max-width:820px){.map-layout{grid-template-columns:1fr}}
-  .map-box{background:var(--card);border:1px solid #2a3643;border-radius:16px;padding:14px;position:relative}
-  svg.world{width:100%;height:auto;display:block}
-  .land{fill:#26323f;stroke:#33414f;stroke-width:.6}
-  .pin-dot{fill:var(--accent);cursor:pointer;transition:.2s;stroke:#0f1419;stroke-width:1.5}
-  .pin-dot:hover,.pin-dot.active{fill:var(--accent2);r:9}
-  .pin-label{fill:#cfd8e0;font-size:9px;pointer-events:none;font-family:inherit}
-  .info-panel{background:var(--card);border:1px solid #33414f;border-radius:16px;padding:22px;min-height:260px}
+  .map-box{background:var(--card);border:1px solid #2a3643;border-radius:16px;padding:14px;position:relative;overflow:hidden}
+  .map-viewport{
+    position:relative;width:100%;aspect-ratio:1000/507;overflow:hidden;border-radius:12px;
+    background:radial-gradient(circle at 30% 20%,#17324a 0%,#0c1722 70%);
+    cursor:grab;touch-action:none;user-select:none;
+  }
+  .map-viewport.dragging{cursor:grabbing}
+  svg.world{width:100%;height:100%;display:block;transform-origin:0 0;will-change:transform}
+  .country{fill:#2c6e49;stroke:#3a4d5f;stroke-width:.4;transition:fill .25s}
+  .country:hover{fill:#3d8a5a}
+  .pin-dot{fill:var(--accent);cursor:pointer;transition:r .2s,fill .2s;stroke:#0f1419;stroke-width:1.5}
+  .pin-dot:hover{fill:var(--accent2);r:9}
+  .pin-dot.active{fill:var(--accent2);r:10;filter:drop-shadow(0 0 8px var(--accent2))}
+  .pin-halo{fill:var(--accent);opacity:.25;pointer-events:none;animation:pulse 2s infinite ease-out}
+  .pin-dot.active + .pin-halo{fill:var(--accent2);opacity:.35}
+  @keyframes pulse{0%{r:7;opacity:.35}70%{r:16;opacity:0}100%{r:16;opacity:0}}
+  .pin-label{fill:#dfe8ef;font-size:9px;pointer-events:none;font-family:inherit;font-weight:600}
+  .map-controls{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;z-index:5}
+  .map-controls button{
+    width:38px;height:38px;border-radius:10px;border:1px solid #33414f;background:#1e2a36cc;
+    color:var(--text);font-size:1.2rem;cursor:pointer;transition:.2s;backdrop-filter:blur(4px);
+  }
+  .map-controls button:hover{background:var(--accent);color:#0f1419}
+  .map-hint{position:absolute;left:14px;bottom:14px;font-size:.78rem;color:var(--muted);background:#0f1419cc;padding:4px 10px;border-radius:8px;z-index:5;pointer-events:none}
+  .map-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.9rem;background:#0f1419cc;z-index:6;border-radius:12px}
+
+  .info-panel{background:var(--card);border:1px solid #33414f;border-radius:16px;padding:22px;min-height:260px;transition:border-color .3s}
   .info-panel .big{font-size:2rem}
   .info-panel h3{color:var(--accent);margin:6px 0}
   .info-panel .country{font-size:.8rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
   .info-panel p{margin-top:10px;font-size:.97rem}
   .info-panel .grammar{margin-top:14px;padding:10px 12px;background:#22303c;border-radius:10px;font-size:.9rem;color:var(--accent)}
   .info-panel .hint{color:var(--muted);font-style:italic}
+  .info-panel.flash{animation:flash .45s ease}
+  @keyframes flash{0%{border-color:var(--accent2);box-shadow:0 0 0 0 var(--accent2)}100%{box-shadow:0 0 0 12px transparent}}
 
   /* CARDS */
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
   .card{background:var(--card);border-radius:16px;padding:22px;border:1px solid #2a3643;transition:.25s}
-  .card:hover{border-color:var(--accent2)}
+  .card:hover{border-color:var(--accent2);transform:translateY(-4px)}
   .card .emoji{font-size:2.2rem}
   .card h3{margin:10px 0 8px;color:var(--accent)}
   .card .country{font-size:.85rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
@@ -81,23 +103,26 @@
 <section id="map">
   <h2>🌍 Interactive Snack Map</h2>
   <p style="color:var(--muted);margin-bottom:20px">
-    Click on a glowing point on the map. Every snack has a story — and every story has a grammar point:
+    Drag the map to move it, scroll or use the buttons to zoom. Click on a glowing point — every snack has a story,
+    and every story has a grammar point:
     <b>Present Perfect</b> for experience, <b>Simple Past</b> for details.
   </p>
 
   <div class="map-layout">
     <div class="map-box">
-      <svg class="world" viewBox="0 0 1000 500" role="img" aria-label="World map with snack locations">
-        <!-- Simplified continents -->
-        <path class="land" d="M60,120 Q120,70 210,80 Q260,60 300,90 Q320,130 290,170 Q250,200 200,190 Q140,210 100,180 Q60,160 60,120 Z"/>
-        <path class="land" d="M250,230 Q300,210 340,240 Q360,300 330,360 Q300,420 270,400 Q240,350 245,290 Q240,250 250,230 Z"/>
-        <path class="land" d="M430,90 Q500,60 580,80 Q640,70 680,100 Q700,140 660,170 Q600,180 540,170 Q480,180 440,150 Q410,120 430,90 Z"/>
-        <path class="land" d="M470,190 Q540,170 600,200 Q620,260 590,320 Q550,380 500,360 Q460,320 455,260 Q450,220 470,190 Z"/>
-        <path class="land" d="M640,110 Q720,80 800,100 Q860,110 880,150 Q860,190 800,200 Q740,210 690,190 Q650,160 640,110 Z"/>
-        <path class="land" d="M800,300 Q860,280 900,310 Q910,350 870,380 Q830,390 800,360 Q790,330 800,300 Z"/>
-        <!-- Pins -->
-        <g id="mapPins"></g>
-      </svg>
+      <div class="map-viewport" id="mapViewport">
+        <div class="map-loading" id="mapLoading">Loading real world map…</div>
+        <svg class="world" id="worldSvg" viewBox="0 0 1000 507" role="img" aria-label="World map with snack locations">
+          <g id="countriesGroup"></g>
+          <g id="mapPins"></g>
+        </svg>
+        <div class="map-hint">🖱️ Drag to move · Scroll to zoom</div>
+        <div class="map-controls">
+          <button id="zoomIn" title="Zoom in">+</button>
+          <button id="zoomOut" title="Zoom out">−</button>
+          <button id="resetView" title="Reset view">⟲</button>
+        </div>
+      </div>
     </div>
 
     <div class="info-panel" id="infoPanel">
@@ -136,58 +161,144 @@
 </footer>
 
 <script>
-/* ---------- DATA ---------- */
+/* ---------- DATA (with real lng/lat) ---------- */
 const snacks = [
-  { country:"Mexico", flag:"🇲🇽", name:"Tacos al Pastor", emoji:"🌮", x:230, y:215,
+  { country:"Mexico", flag:"🇲🇽", name:"Tacos al Pastor", emoji:"🌮", lng:-99.13, lat:19.43,
     desc:"Marinated pork on a corn tortilla with pineapple, onion and cilantro.",
     fact:"I have tried tacos in three different cities. The best one was in Mexico City — the vendor grilled the meat right in front of us." },
-  { country:"Thailand", flag:"🇹🇭", name:"Pad Thai", emoji:"🍜", x:770, y:250,
+  { country:"Thailand", flag:"🇹🇭", name:"Pad Thai", emoji:"🍜", lng:100.50, lat:13.75,
     desc:"Stir-fried rice noodles with eggs, peanuts, shrimp and tamarind sauce.",
     fact:"Have you ever eaten Pad Thai from a street stall? I have — and it was better than any restaurant." },
-  { country:"Turkey", flag:"🇹🇷", name:"Simit", emoji:"🥯", x:600, y:170,
+  { country:"Turkey", flag:"🇹🇷", name:"Simit", emoji:"🥯", lng:28.97, lat:41.01,
     desc:"A circular sesame bread, crispy outside and soft inside.",
     fact:"I have never seen so many simit sellers as in Istanbul. They carried trays on their heads!" },
-  { country:"India", flag:"🇮🇳", name:"Samosa", emoji:"🥟", x:700, y:260,
+  { country:"India", flag:"🇮🇳", name:"Samosa", emoji:"🥟", lng:77.21, lat:28.61,
     desc:"Fried pastry with spiced potatoes, peas and sometimes meat.",
     fact:"My friend has tried samosas in Delhi. She said they were spicy, crunchy and unforgettable." },
-  { country:"Italy", flag:"🇮🇹", name:"Arancini", emoji:"🍙", x:520, y:160,
+  { country:"Italy", flag:"🇮🇹", name:"Arancini", emoji:"🍙", lng:13.36, lat:38.12,
     desc:"Fried rice balls stuffed with ragù, mozzarella and peas.",
     fact:"I have eaten arancini in Sicily. The first bite was so hot that I burned my tongue — but it was worth it." },
-  { country:"Japan", flag:"🇯🇵", name:"Takoyaki", emoji:"🐙", x:860, y:160,
+  { country:"Japan", flag:"🇯🇵", name:"Takoyaki", emoji:"🐙", lng:135.50, lat:34.69,
     desc:"Ball-shaped snacks with octopus, batter and topped with sauce and bonito flakes.",
     fact:"Have you ever tried takoyaki? I have. I bought them at a festival in Osaka and burned my mouth again!" }
 ];
 
-/* ---------- RENDER MAP PINS ---------- */
+/* ---------- MAP PROJECTION (Robinson, viewBox 1000 x 507) ---------- */
+/* geometry.json uses Robinson projection, nominal width 1000, height 507 [citation:1][citation:6].
+   We convert lng/lat to x/y in that same viewBox using a simplified Robinson table. */
+const ROBINSON_TABLE = [
+  [1.0000, 0.0000], [0.9986, 0.0620], [0.9954, 0.1240], [0.9900, 0.1860],
+  [0.9822, 0.2480], [0.9730, 0.3100], [0.9600, 0.3720], [0.9427, 0.4340],
+  [0.9216, 0.4958], [0.8962, 0.5571], [0.8679, 0.6176], [0.8350, 0.6769],
+  [0.7986, 0.7346], [0.7597, 0.7903], [0.7186, 0.8435], [0.6732, 0.8936],
+  [0.6213, 0.9394], [0.5722, 0.9761], [0.5322, 1.0000]
+];
+
+function robinsonProject(lng, lat) {
+  const absLat = Math.abs(lat);
+  const index = Math.min(17, Math.floor(absLat / 5));
+  const fraction = (absLat - index * 5) / 5;
+  const row = ROBINSON_TABLE[index];
+  const nextRow = ROBINSON_TABLE[Math.min(18, index + 1)];
+  const xFactor = row[0] + (nextRow[0] - row[0]) * fraction;
+  const yFactor = row[1] + (nextRow[1] - row[1]) * fraction;
+  const x = 500 + (lng / 180) * 500 * xFactor;
+  const y = 253.5 - (lat / 90) * 253.5 * yFactor;
+  return { x, y };
+}
+
+/* ---------- LOAD REAL WORLD GEOMETRY ---------- */
+const countriesGroup = document.getElementById('countriesGroup');
 const pinsGroup = document.getElementById('mapPins');
 const infoPanel = document.getElementById('infoPanel');
+const loadingEl = document.getElementById('mapLoading');
+const svgNS = 'http://www.w3.org/2000/svg';
 
-snacks.forEach((s, i) => {
-  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+/* Fallback simple shapes if fetch fails (e.g. opened via file://) */
+function renderFallbackMap() {
+  loadingEl.textContent = 'Using simplified map (open via local server for full detail)';
+  setTimeout(() => { loadingEl.style.display = 'none'; }, 2000);
+  const fallbackPaths = [
+    "M60,120 Q120,70 210,80 Q260,60 300,90 Q320,130 290,170 Q250,200 200,190 Q140,210 100,180 Q60,160 60,120 Z",
+    "M250,230 Q300,210 340,240 Q360,300 330,360 Q300,420 270,400 Q240,350 245,290 Q240,250 250,230 Z",
+    "M430,90 Q500,60 580,80 Q640,70 680,100 Q700,140 660,170 Q600,180 540,170 Q480,180 440,150 Q410,120 430,90 Z",
+    "M470,190 Q540,170 600,200 Q620,260 590,320 Q550,380 500,360 Q460,320 455,260 Q450,220 470,190 Z",
+    "M640,110 Q720,80 800,100 Q860,110 880,150 Q860,190 800,200 Q740,210 690,190 Q650,160 640,110 Z",
+    "M800,300 Q860,280 900,310 Q910,350 870,380 Q830,390 800,360 Q790,330 800,300 Z"
+  ];
+  fallbackPaths.forEach(d => {
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('class', 'country');
+    countriesGroup.appendChild(path);
+  });
+  renderPins();
+}
 
-  const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-  dot.setAttribute('cx', s.x);
-  dot.setAttribute('cy', s.y);
-  dot.setAttribute('r', 7);
-  dot.setAttribute('class', 'pin-dot');
-  dot.dataset.index = i;
+/* Fetch geometry.json from Guardian world-map repository [citation:1][citation:6] */
+fetch('https://raw.githubusercontent.com/GuardianInteractive/world-map/master/geometry.json')
+  .then(res => res.json())
+  .then(geometry => {
+    loadingEl.style.display = 'none';
+    Object.keys(geometry).forEach(code => {
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', geometry[code]);
+      path.setAttribute('class', 'country');
+      path.dataset.code = code;
+      countriesGroup.appendChild(path);
+    });
+    renderPins();
+  })
+  .catch(() => {
+    renderFallbackMap();
+  });
 
-  const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-  label.setAttribute('x', s.x + 11);
-  label.setAttribute('y', s.y + 3);
-  label.setAttribute('class', 'pin-label');
-  label.textContent = s.country;
+/* ---------- RENDER PINS ---------- */
+function renderPins() {
+  snacks.forEach((s, i) => {
+    const pos = robinsonProject(s.lng, s.lat);
+    const g = document.createElementNS(svgNS, 'g');
 
-  dot.addEventListener('click', () => selectCountry(i));
-  g.appendChild(dot);
-  g.appendChild(label);
-  pinsGroup.appendChild(g);
-});
+    const halo = document.createElementNS(svgNS, 'circle');
+    halo.setAttribute('cx', pos.x);
+    halo.setAttribute('cy', pos.y);
+    halo.setAttribute('r', 7);
+    halo.setAttribute('class', 'pin-halo');
 
-function selectCountry(i){
+    const dot = document.createElementNS(svgNS, 'circle');
+    dot.setAttribute('cx', pos.x);
+    dot.setAttribute('cy', pos.y);
+    dot.setAttribute('r', 7);
+    dot.setAttribute('class', 'pin-dot');
+    dot.dataset.index = i;
+
+    const label = document.createElementNS(svgNS, 'text');
+    label.setAttribute('x', pos.x + 11);
+    label.setAttribute('y', pos.y + 3);
+    label.setAttribute('class', 'pin-label');
+    label.textContent = s.country;
+
+    dot.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectCountry(i, true);
+    });
+    g.appendChild(halo);
+    g.appendChild(dot);
+    g.appendChild(label);
+    pinsGroup.appendChild(g);
+  });
+}
+
+function selectCountry(i, flyTo){
   const s = snacks[i];
   document.querySelectorAll('.pin-dot').forEach(d => d.classList.remove('active'));
-  document.querySelector(`.pin-dot[data-index="${i}"]`).classList.add('active');
+  const active = document.querySelector(`.pin-dot[data-index="${i}"]`);
+  if (active) active.classList.add('active');
+
+  if (flyTo) {
+    const pos = robinsonProject(s.lng, s.lat);
+    focusOnPoint(pos.x, pos.y);
+  }
 
   infoPanel.innerHTML = `
     <div class="big">${s.emoji}</div>
@@ -200,6 +311,9 @@ function selectCountry(i){
       <b>When did you try it?</b> — I tried it last year. It tasted amazing!
     </div>
   `;
+  infoPanel.classList.remove('flash');
+  void infoPanel.offsetWidth;
+  infoPanel.classList.add('flash');
 }
 
 /* ---------- RENDER SNACK CARDS ---------- */
@@ -217,6 +331,152 @@ snacks.forEach(s => {
   `;
   snackCards.appendChild(card);
 });
+
+/* ---------- INTERACTIVE MAP: pan + zoom ---------- */
+const viewport = document.getElementById('mapViewport');
+const svg = document.getElementById('worldSvg');
+
+const state = {
+  scale: 1,
+  minScale: 1,
+  maxScale: 5,
+  tx: 0,
+  ty: 0,
+  dragging: false,
+  startX: 0, startY: 0,
+  startTx: 0, startTy: 0
+};
+
+function applyTransform(){
+  svg.style.transform = `translate(${state.tx}px, ${state.ty}px) scale(${state.scale})`;
+}
+
+function clampPan(){
+  const rect = viewport.getBoundingClientRect();
+  const w = rect.width, h = rect.height;
+  const scaledW = w * state.scale;
+  const scaledH = h * state.scale;
+  const minX = w - scaledW;
+  const minY = h - scaledH;
+  if (state.tx > 0) state.tx = 0;
+  if (state.tx < minX) state.tx = minX;
+  if (state.ty > 0) state.ty = 0;
+  if (state.ty < minY) state.ty = minY;
+}
+
+function zoomAt(cx, cy, factor){
+  const newScale = Math.min(state.maxScale, Math.max(state.minScale, state.scale * factor));
+  if (newScale === state.scale) return;
+  const ratio = newScale / state.scale;
+  state.tx = cx - (cx - state.tx) * ratio;
+  state.ty = cy - (cy - state.ty) * ratio;
+  state.scale = newScale;
+  clampPan();
+  applyTransform();
+}
+
+function focusOnPoint(mapX, mapY){
+  const rect = viewport.getBoundingClientRect();
+  const w = rect.width, h = rect.height;
+  const targetScale = Math.max(state.scale, 2.2);
+  const baseX = (mapX / 1000) * w;
+  const baseY = (mapY / 507) * h;
+  state.scale = targetScale;
+  state.tx = w / 2 - baseX * targetScale;
+  state.ty = h / 2 - baseY * targetScale;
+  clampPan();
+  applyTransform();
+}
+
+viewport.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.map-controls')) return;
+  state.dragging = true;
+  state.startX = e.clientX;
+  state.startY = e.clientY;
+  state.startTx = state.tx;
+  state.startTy = state.ty;
+  viewport.classList.add('dragging');
+  viewport.setPointerCapture(e.pointerId);
+});
+
+viewport.addEventListener('pointermove', (e) => {
+  if (!state.dragging) return;
+  const dx = e.clientX - state.startX;
+  const dy = e.clientY - state.startY;
+  state.tx = state.startTx + dx;
+  state.ty = state.startTy + dy;
+  clampPan();
+  applyTransform();
+});
+
+function endDrag(e){
+  if (!state.dragging) return;
+  state.dragging = false;
+  viewport.classList.remove('dragging');
+  if (e && e.pointerId != null && viewport.hasPointerCapture(e.pointerId)) {
+    viewport.releasePointerCapture(e.pointerId);
+  }
+}
+viewport.addEventListener('pointerup', endDrag);
+viewport.addEventListener('pointercancel', endDrag);
+
+viewport.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const rect = viewport.getBoundingClientRect();
+  const cx = e.clientX - rect.left;
+  const cy = e.clientY - rect.top;
+  const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+  zoomAt(cx, cy, factor);
+}, { passive: false });
+
+document.getElementById('zoomIn').addEventListener('click', () => {
+  const rect = viewport.getBoundingClientRect();
+  zoomAt(rect.width / 2, rect.height / 2, 1.3);
+});
+document.getElementById('zoomOut').addEventListener('click', () => {
+  const rect = viewport.getBoundingClientRect();
+  zoomAt(rect.width / 2, rect.height / 2, 1 / 1.3);
+});
+document.getElementById('resetView').addEventListener('click', () => {
+  state.scale = 1; state.tx = 0; state.ty = 0;
+  applyTransform();
+});
+
+let pinchState = null;
+viewport.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 2) {
+    const [t1, t2] = e.touches;
+    pinchState = {
+      dist: Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY),
+      scale: state.scale,
+      cx: (t1.clientX + t2.clientX) / 2,
+      cy: (t1.clientY + t2.clientY) / 2
+    };
+  }
+}, { passive: true });
+
+viewport.addEventListener('touchmove', (e) => {
+  if (e.touches.length === 2 && pinchState) {
+    e.preventDefault();
+    const [t1, t2] = e.touches;
+    const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    const rect = viewport.getBoundingClientRect();
+    const cx = pinchState.cx - rect.left;
+    const cy = pinchState.cy - rect.top;
+    const factor = dist / pinchState.dist;
+    const newScale = Math.min(state.maxScale, Math.max(state.minScale, pinchState.scale * factor));
+    const ratio = newScale / state.scale;
+    state.tx = cx - (cx - state.tx) * ratio;
+    state.ty = cy - (cy - state.ty) * ratio;
+    state.scale = newScale;
+    clampPan();
+    applyTransform();
+  }
+}, { passive: false });
+
+viewport.addEventListener('touchend', () => { if (pinchState) pinchState = null; }, { passive: true });
+
+applyTransform();
 </script>
 </body>
 </html>
