@@ -6,96 +6,53 @@
 <title>Snack Atlas — Street Food Guide Around the World</title>
 <style>
   :root{
-    --bg:#0f1419;
-    --card:#1a222c;
-    --accent:#ffb347;
-    --accent2:#ff6b6b;
-    --text:#f2f5f7;
-    --muted:#a9b4bf;
+    --bg:#0f1419; --card:#1a222c; --accent:#ffb347;
+    --accent2:#ff6b6b; --text:#f2f5f7; --muted:#a9b4bf;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    font-family:'Segoe UI',system-ui,Arial,sans-serif;
-    background:var(--bg);
-    color:var(--text);
-    line-height:1.6;
-  }
-  header{
-    text-align:center;
-    padding:60px 20px 40px;
-    background:radial-gradient(circle at top,#23303d 0%,#0f1419 70%);
-    border-bottom:1px solid #2a3643;
-  }
-  header h1{
-    font-size:3rem;
-    letter-spacing:2px;
-    color:var(--accent);
-  }
+  body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  header{text-align:center;padding:60px 20px 40px;background:radial-gradient(circle at top,#23303d 0%,#0f1419 70%);border-bottom:1px solid #2a3643}
+  header h1{font-size:3rem;letter-spacing:2px;color:var(--accent)}
   header h1 span{color:var(--accent2)}
-  header p{
-    max-width:700px;
-    margin:15px auto 0;
-    color:var(--muted);
-    font-size:1.1rem;
-  }
-  nav{
-    display:flex;justify-content:center;gap:25px;
-    padding:15px;background:#131b24;
-    position:sticky;top:0;z-index:10;
-    border-bottom:1px solid #2a3643;
-  }
-  nav a{
-    color:var(--text);text-decoration:none;font-weight:600;
-    padding:6px 12px;border-radius:8px;transition:.2s;
-  }
+  header p{max-width:700px;margin:15px auto 0;color:var(--muted);font-size:1.1rem}
+  nav{display:flex;justify-content:center;gap:25px;padding:15px;background:#131b24;position:sticky;top:0;z-index:10;border-bottom:1px solid #2a3643}
+  nav a{color:var(--text);text-decoration:none;font-weight:600;padding:6px 12px;border-radius:8px;transition:.2s}
   nav a:hover{background:var(--accent);color:#0f1419}
   section{max-width:1100px;margin:0 auto;padding:50px 20px}
-  h2{
-    font-size:2rem;margin-bottom:20px;
-    border-left:6px solid var(--accent);padding-left:14px;
-  }
+  h2{font-size:2rem;margin-bottom:20px;border-left:6px solid var(--accent);padding-left:14px}
+
   /* MAP */
-  .map-wrap{position:relative;background:var(--card);border-radius:16px;padding:20px;overflow:hidden}
-  .map-grid{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;
-  }
-  .pin{
-    background:#222d38;border:1px solid #33414f;border-radius:14px;
-    padding:16px;cursor:pointer;transition:.25s;
-  }
-  .pin:hover{transform:translateY(-4px);border-color:var(--accent)}
-  .pin .flag{font-size:1.8rem}
-  .pin h3{margin:6px 0 4px;font-size:1.15rem;color:var(--accent)}
-  .pin p{font-size:.95rem;color:var(--muted)}
+  .map-layout{display:grid;grid-template-columns:2fr 1fr;gap:22px;align-items:start}
+  @media(max-width:820px){.map-layout{grid-template-columns:1fr}}
+  .map-box{background:var(--card);border:1px solid #2a3643;border-radius:16px;padding:14px;position:relative}
+  svg.world{width:100%;height:auto;display:block}
+  .land{fill:#26323f;stroke:#33414f;stroke-width:.6}
+  .pin-dot{fill:var(--accent);cursor:pointer;transition:.2s;stroke:#0f1419;stroke-width:1.5}
+  .pin-dot:hover,.pin-dot.active{fill:var(--accent2);r:9}
+  .pin-label{fill:#cfd8e0;font-size:9px;pointer-events:none;font-family:inherit}
+  .info-panel{background:var(--card);border:1px solid #33414f;border-radius:16px;padding:22px;min-height:260px}
+  .info-panel .big{font-size:2rem}
+  .info-panel h3{color:var(--accent);margin:6px 0}
+  .info-panel .country{font-size:.8rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+  .info-panel p{margin-top:10px;font-size:.97rem}
+  .info-panel .grammar{margin-top:14px;padding:10px 12px;background:#22303c;border-radius:10px;font-size:.9rem;color:var(--accent)}
+  .info-panel .hint{color:var(--muted);font-style:italic}
+
   /* CARDS */
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
-  .card{
-    background:var(--card);border-radius:16px;padding:22px;
-    border:1px solid #2a3643;transition:.25s;
-  }
+  .card{background:var(--card);border-radius:16px;padding:22px;border:1px solid #2a3643;transition:.25s}
   .card:hover{border-color:var(--accent2)}
   .card .emoji{font-size:2.2rem}
   .card h3{margin:10px 0 8px;color:var(--accent)}
   .card .country{font-size:.85rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
   .card p{font-size:.97rem}
-  .tag{
-    display:inline-block;background:#2b3a49;color:var(--accent);
-    font-size:.75rem;padding:3px 10px;border-radius:20px;margin-top:10px;
-  }
+  .tag{display:inline-block;background:#2b3a49;color:var(--accent);font-size:.75rem;padding:3px 10px;border-radius:20px;margin-top:10px}
+
   /* STORY */
-  .story-box{
-    background:linear-gradient(135deg,#1c2733,#141c24);
-    border:1px solid #33414f;border-radius:18px;padding:28px;
-  }
-  .story-box blockquote{
-    border-left:4px solid var(--accent2);padding-left:16px;
-    color:var(--muted);font-style:italic;margin:18px 0;
-  }
+  .story-box{background:linear-gradient(135deg,#1c2733,#141c24);border:1px solid #33414f;border-radius:18px;padding:28px}
+  .story-box blockquote{border-left:4px solid var(--accent2);padding-left:16px;color:var(--muted);font-style:italic;margin:18px 0}
   .story-box h4{color:var(--accent);margin-top:14px}
-  footer{
-    text-align:center;padding:40px 20px;color:var(--muted);
-    border-top:1px solid #2a3643;font-size:.9rem;
-  }
+  footer{text-align:center;padding:40px 20px;color:var(--muted);border-top:1px solid #2a3643;font-size:.9rem}
   .stats{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:25px}
   .stat{background:var(--card);border-radius:14px;padding:18px 26px;text-align:center}
   .stat b{display:block;font-size:1.8rem;color:var(--accent)}
@@ -124,10 +81,30 @@
 <section id="map">
   <h2>🌍 Interactive Snack Map</h2>
   <p style="color:var(--muted);margin-bottom:20px">
-    Click on a country pin to discover a popular street snack. Every snack has a story — and every story has a grammar point: <b>Present Perfect</b> for experience, <b>Simple Past</b> for details.
+    Click on a glowing point on the map. Every snack has a story — and every story has a grammar point:
+    <b>Present Perfect</b> for experience, <b>Simple Past</b> for details.
   </p>
-  <div class="map-wrap">
-    <div class="map-grid" id="mapGrid"></div>
+
+  <div class="map-layout">
+    <div class="map-box">
+      <svg class="world" viewBox="0 0 1000 500" role="img" aria-label="World map with snack locations">
+        <!-- Simplified continents -->
+        <path class="land" d="M60,120 Q120,70 210,80 Q260,60 300,90 Q320,130 290,170 Q250,200 200,190 Q140,210 100,180 Q60,160 60,120 Z"/>
+        <path class="land" d="M250,230 Q300,210 340,240 Q360,300 330,360 Q300,420 270,400 Q240,350 245,290 Q240,250 250,230 Z"/>
+        <path class="land" d="M430,90 Q500,60 580,80 Q640,70 680,100 Q700,140 660,170 Q600,180 540,170 Q480,180 440,150 Q410,120 430,90 Z"/>
+        <path class="land" d="M470,190 Q540,170 600,200 Q620,260 590,320 Q550,380 500,360 Q460,320 455,260 Q450,220 470,190 Z"/>
+        <path class="land" d="M640,110 Q720,80 800,100 Q860,110 880,150 Q860,190 800,200 Q740,210 690,190 Q650,160 640,110 Z"/>
+        <path class="land" d="M800,300 Q860,280 900,310 Q910,350 870,380 Q830,390 800,360 Q790,330 800,300 Z"/>
+        <!-- Pins -->
+        <g id="mapPins"></g>
+      </svg>
+    </div>
+
+    <div class="info-panel" id="infoPanel">
+      <div class="big">👆</div>
+      <h3>Pick a country</h3>
+      <p class="hint">Click any glowing point on the map to see the snack, its story and a grammar example.</p>
+    </div>
   </div>
 </section>
 
@@ -161,46 +138,69 @@
 <script>
 /* ---------- DATA ---------- */
 const snacks = [
-  { country:"Mexico", flag:"🇲🇽", name:"Tacos al Pastor", emoji:"🌮",
+  { country:"Mexico", flag:"🇲🇽", name:"Tacos al Pastor", emoji:"🌮", x:230, y:215,
     desc:"Marinated pork on a corn tortilla with pineapple, onion and cilantro.",
     fact:"I have tried tacos in three different cities. The best one was in Mexico City — the vendor grilled the meat right in front of us." },
-  { country:"Thailand", flag:"🇹🇭", name:"Pad Thai", emoji:"🍜",
+  { country:"Thailand", flag:"🇹🇭", name:"Pad Thai", emoji:"🍜", x:770, y:250,
     desc:"Stir-fried rice noodles with eggs, peanuts, shrimp and tamarind sauce.",
     fact:"Have you ever eaten Pad Thai from a street stall? I have — and it was better than any restaurant." },
-  { country:"Turkey", flag:"🇹🇷", name:"Simit", emoji:"🥯",
+  { country:"Turkey", flag:"🇹🇷", name:"Simit", emoji:"🥯", x:600, y:170,
     desc:"A circular sesame bread, crispy outside and soft inside.",
     fact:"I have never seen so many simit sellers as in Istanbul. They carried trays on their heads!" },
-  { country:"India", flag:"🇮🇳", name:"Samosa", emoji:"🥟",
+  { country:"India", flag:"🇮🇳", name:"Samosa", emoji:"🥟", x:700, y:260,
     desc:"Fried pastry with spiced potatoes, peas and sometimes meat.",
     fact:"My friend has tried samosas in Delhi. She said they were spicy, crunchy and unforgettable." },
-  { country:"Italy", flag:"🇮🇹", name:"Arancini", emoji:"🍙",
+  { country:"Italy", flag:"🇮🇹", name:"Arancini", emoji:"🍙", x:520, y:160,
     desc:"Fried rice balls stuffed with ragù, mozzarella and peas.",
     fact:"I have eaten arancini in Sicily. The first bite was so hot that I burned my tongue — but it was worth it." },
-  { country:"Japan", flag:"🇯🇵", name:"Takoyaki", emoji:"🐙",
+  { country:"Japan", flag:"🇯🇵", name:"Takoyaki", emoji:"🐙", x:860, y:160,
     desc:"Ball-shaped snacks with octopus, batter and topped with sauce and bonito flakes.",
     fact:"Have you ever tried takoyaki? I have. I bought them at a festival in Osaka and burned my mouth again!" }
 ];
 
-const pins = [
-  {country:"Mexico", flag:"🇲🇽", snack:"Tacos al Pastor"},
-  {country:"Thailand", flag:"🇹🇭", snack:"Pad Thai"},
-  {country:"Turkey", flag:"🇹🇷", snack:"Simit"},
-  {country:"India", flag:"🇮🇳", snack:"Samosa"},
-  {country:"Italy", flag:"🇮🇹", snack:"Arancini"},
-  {country:"Japan", flag:"🇯🇵", snack:"Takoyaki"}
-];
+/* ---------- RENDER MAP PINS ---------- */
+const pinsGroup = document.getElementById('mapPins');
+const infoPanel = document.getElementById('infoPanel');
 
-/* ---------- RENDER MAP ---------- */
-const mapGrid = document.getElementById('mapGrid');
-pins.forEach(p => {
-  const el = document.createElement('div');
-  el.className = 'pin';
-  el.innerHTML = `<div class="flag">${p.flag}</div>
-                  <h3>${p.country}</h3>
-                  <p>Snack: <b>${p.snack}</b></p>`;
-  el.onclick = () => alert(`${p.flag} ${p.country}\n\nTry: ${p.snack}\n\nGrammar tip: "Have you ever tried ${p.snack}?" — "Yes, I have. I tried it last year."`);
-  mapGrid.appendChild(el);
+snacks.forEach((s, i) => {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+  const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  dot.setAttribute('cx', s.x);
+  dot.setAttribute('cy', s.y);
+  dot.setAttribute('r', 7);
+  dot.setAttribute('class', 'pin-dot');
+  dot.dataset.index = i;
+
+  const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  label.setAttribute('x', s.x + 11);
+  label.setAttribute('y', s.y + 3);
+  label.setAttribute('class', 'pin-label');
+  label.textContent = s.country;
+
+  dot.addEventListener('click', () => selectCountry(i));
+  g.appendChild(dot);
+  g.appendChild(label);
+  pinsGroup.appendChild(g);
 });
+
+function selectCountry(i){
+  const s = snacks[i];
+  document.querySelectorAll('.pin-dot').forEach(d => d.classList.remove('active'));
+  document.querySelector(`.pin-dot[data-index="${i}"]`).classList.add('active');
+
+  infoPanel.innerHTML = `
+    <div class="big">${s.emoji}</div>
+    <div class="country">${s.flag} ${s.country}</div>
+    <h3>${s.name}</h3>
+    <p>${s.desc}</p>
+    <p style="color:var(--accent)">${s.fact}</p>
+    <div class="grammar">
+      <b>Have you ever tried ${s.name}?</b> — Yes, I have.<br>
+      <b>When did you try it?</b> — I tried it last year. It tasted amazing!
+    </div>
+  `;
+}
 
 /* ---------- RENDER SNACK CARDS ---------- */
 const snackCards = document.getElementById('snackCards');
